@@ -60,7 +60,7 @@ COMMIT;
 -- Контроль количества и временного диапазона телеметрии.
 SELECT
     count(*) AS telemetry_rows,
-    count(DISTINCT repair_stage_id) AS stages_with_measurements,
+    count(DISTINCT repair_stage_id_fk) AS stages_with_measurements,
     min(measured_at) AS first_measurement_at,
     max(measured_at) AS last_measurement_at,
     round(avg(pressure_mpa), 2) AS avg_pressure_mpa,

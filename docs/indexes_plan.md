@@ -10,7 +10,7 @@
 
 ### 2. Составной частичный B-tree: `idx_well_repair_active_fleet_start`
 
-Таблица: `frac_core.well_repair`, столбцы `(frac_fleet_id, planned_start_at DESC)` с предикатом `repair_status IN ('planned', 'in_progress')`.
+Таблица: `frac_core.well_repair`, столбцы `(frac_fleet_id_fk, planned_start_at DESC)` с предикатом `repair_status IN ('planned', 'in_progress')`.
 
 Назначение: быстро находить запланированные и выполняемые ремонты выбранного флота за период. Завершённые и отменённые операции не занимают место в частичном индексе.
 

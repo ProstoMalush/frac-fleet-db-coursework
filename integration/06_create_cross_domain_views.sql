@@ -19,7 +19,7 @@ JOIN partner_1.source_field pf
 JOIN frac_core.oil_field cf
   ON cf.field_code = pf.field_code
 JOIN frac_core.well cw
-  ON cw.oil_field_id = cf.oil_field_id
+  ON cw.oil_field_id_fk = cf.oil_field_id
  AND cw.well_code = pw.well_code;
 
 COMMENT ON VIEW frac_mart.v_partner_1_well_crosswalk IS

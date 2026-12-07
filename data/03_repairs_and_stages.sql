@@ -15,7 +15,7 @@ WITH generated AS (
              + ((n % 8)::double precision * INTERVAL '1 hour') AS planned_start_at
     FROM generate_series(1, 420) AS g(n)
 ), wells AS (
-    SELECT well_id, row_number() OVER (ORDER BY oil_field_id, well_code) AS rn
+    SELECT well_id, row_number() OVER (ORDER BY oil_field_id_fk, well_code) AS rn
     FROM frac_core.well
     WHERE well_code LIKE 'SYN-W-%'
 ), fleets AS (
@@ -75,7 +75,7 @@ WITH generated AS (
            TIMESTAMPTZ '2026-12-01 06:00:00+00' + ((n - 1) * 7)::double precision * INTERVAL '1 day' AS planned_start_at
     FROM generate_series(1, 6) AS g(n)
 ), wells AS (
-    SELECT well_id, row_number() OVER (ORDER BY oil_field_id, well_code) AS rn
+    SELECT well_id, row_number() OVER (ORDER BY oil_field_id_fk, well_code) AS rn
     FROM frac_core.well WHERE well_code LIKE 'SYN-W-%'
 ), fleets AS (
     SELECT frac_fleet_id, row_number() OVER (ORDER BY fleet_code) AS rn

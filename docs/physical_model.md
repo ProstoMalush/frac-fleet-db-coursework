@@ -32,8 +32,8 @@
 | `crew` | `crew_id BIGINT IDENTITY` | — | `crew_code` UNIQUE; CHECK статуса |
 | `repair_type` | `repair_type_id BIGINT IDENTITY` | — | `repair_type_code` UNIQUE; CHECK нормативной длительности |
 | `well_repair` | `repair_id BIGINT IDENTITY` | `well_id_fk`, `frac_fleet_id_fk`, `crew_id_fk`, `repair_type_id_fk` | UNIQUE `repair_code`; CHECK плановых/фактических дат и статуса |
-| `repair_stage` | `repair_stage_id BIGINT IDENTITY` | `repair_id_fk → well_repair` | UNIQUE (`repair_id`, `stage_number`); CHECK номера, статуса и дат |
-| `telemetry_measurement` | `measurement_id BIGINT IDENTITY` | `repair_stage_id_fk → repair_stage` | UNIQUE (`repair_stage_id`, `measured_at`); CHECK неотрицательных значений и наличия хотя бы одного показателя |
+| `repair_stage` | `repair_stage_id BIGINT IDENTITY` | `repair_id_fk → well_repair` | UNIQUE (`repair_id_fk`, `stage_number`); CHECK номера, статуса и дат |
+| `telemetry_measurement` | `measurement_id BIGINT IDENTITY` | `repair_stage_id_fk → repair_stage` | UNIQUE (`repair_stage_id_fk`, `measured_at`); CHECK неотрицательных значений и наличия хотя бы одного показателя |
 | `equipment_maintenance` | `maintenance_id BIGINT IDENTITY` | `equipment_unit_id_fk → equipment_unit` | CHECK типа, статуса и дат; запрет пересекающихся интервалов обслуживания одной единицы |
 
 Полные описания каждого атрибута сохранены в `docs/logical_model.md`. SQL-скрипты являются точной реализацией этой модели.
@@ -52,7 +52,7 @@
 
 Интервалы закрепления оборудования задаются как полуоткрытые `[assigned_at, released_at)`. Если `released_at IS NULL`, интервал считается открытым и продолжается до бесконечности. Благодаря такому представлению соседние назначения могут соприкасаться границами, но не пересекаться.
 
-Для запрета пересечения интервалов одной единицы оборудования используется `EXCLUDE USING gist` по `equipment_unit_id` и диапазону `tstzrange`. Для равенства BIGINT в GiST требуется расширение `btree_gist`.
+Для запрета пересечения интервалов одной единицы оборудования используется `EXCLUDE USING gist` по `equipment_unit_id_fk` и диапазону `tstzrange`. Для равенства BIGINT в GiST требуется расширение `btree_gist`.
 
 Для записей обслуживания аналогично запрещены пересекающиеся периоды обслуживания одной единицы оборудования. Это предотвращает двойную регистрацию параллельных работ обслуживания.
 

@@ -8,7 +8,7 @@
 | 2 | 8–12 сущностей и границы модели | `entity_catalog.md`, `conceptual_model.mmd` | 12 таблиц `frac_core`; причины выделения ключевых сущностей и исключения других процессов описаны в каталоге/границах |
 | 3 | КМД, ЛМД, ФМД | `conceptual_model.mmd`, `logical_model.md/.mmd`, `physical_model.md/.mmd` | Диаграммы Mermaid и текстовые спецификации |
 | 4 | 3НФ и декомпозиция 1НФ → 2НФ → 3НФ с аномалиями | `normalization.md` | Пример широкой таблицы, ключи, частичные/транзитивные зависимости и аномалии |
-| 5 | DDL с PK, FK, CHECK, NOT NULL, типами и комментариями | `ddl/01`–`06` | Контроль `queries/00_check_structure.sql` и список ограничений из DBeaver |
+| 5 | DDL с PK, FK, CHECK, NOT NULL, типами и комментариями | `ddl/01`–`07` | Контроль `queries/00_check_structure.sql` и список ограничений из DBeaver |
 | 6 | Более 1 000 строк событий и справочник около 100 записей | `data/`, `partner_1/data/` | 53 760 телеметрических строк; 100 скважин в `frac_core.well` и 100 в `partner_1.source_well` |
 | 7 | Три разных индекса и EXPLAIN ANALYZE до/после | `performance/`, `indexing_and_explain_analyze.md` | Фактические планы: Seq Scan до индексации; Index Scan/Bitmap Index Scan после |
 | 8 | Пять сложных запросов; коррелированный, CTE, оконная функция | `queries/02`–`06` | Запросы по пяти бизнес-вопросам; `LAG`, ранжирование, коррелированный подзапрос, CTE |

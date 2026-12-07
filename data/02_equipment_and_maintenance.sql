@@ -17,7 +17,7 @@ WITH generated AS (
     WHERE type_code LIKE 'SYN-TYP-%'
 )
 INSERT INTO frac_core.equipment_unit
-    (equipment_type_id, equipment_code, serial_number, manufacturer,
+    (equipment_type_id_fk, equipment_code, serial_number, manufacturer,
      model_name, manufacture_year, commissioning_date, technical_status)
 SELECT
     tm.equipment_type_id,
@@ -51,7 +51,7 @@ WITH equipment_ranked AS (
     WHERE fleet_code LIKE 'SYN-FRAC-%'
 )
 INSERT INTO frac_core.fleet_unit_assignment
-    (frac_fleet_id, equipment_unit_id, assigned_at, released_at, assignment_reason)
+    (frac_fleet_id_fk, equipment_unit_id_fk, assigned_at, released_at, assignment_reason)
 SELECT
     f.frac_fleet_id,
     e.equipment_unit_id,
@@ -64,7 +64,7 @@ WHERE e.rn <= 12
   AND NOT EXISTS (
       SELECT 1
       FROM frac_core.fleet_unit_assignment x
-      WHERE x.equipment_unit_id = e.equipment_unit_id
+      WHERE x.equipment_unit_id_fk = e.equipment_unit_id
         AND x.assigned_at = TIMESTAMPTZ '2023-01-01 08:00:00+00' + (e.rn % 28)::double precision * INTERVAL '1 day'
   );
 
@@ -87,14 +87,14 @@ WITH equipment_ranked AS (
     JOIN fleet_ranked f ON f.rn = ((e.rn - 1) % 6) + 1
 )
 INSERT INTO frac_core.fleet_unit_assignment
-    (frac_fleet_id, equipment_unit_id, assigned_at, released_at, assignment_reason)
+    (frac_fleet_id_fk, equipment_unit_id_fk, assigned_at, released_at, assignment_reason)
 SELECT frac_fleet_id, equipment_unit_id, assigned_at, NULL,
        'Текущее закрепление в составе учебного флота'
 FROM assignment_rows a
 WHERE NOT EXISTS (
     SELECT 1
     FROM frac_core.fleet_unit_assignment x
-    WHERE x.equipment_unit_id = a.equipment_unit_id
+    WHERE x.equipment_unit_id_fk = a.equipment_unit_id
       AND x.assigned_at = a.assigned_at
 );
 
@@ -113,7 +113,7 @@ WITH equipment_ranked AS (
     FROM equipment_ranked
 )
 INSERT INTO frac_core.equipment_maintenance
-    (equipment_unit_id, maintenance_type, maintenance_status,
+    (equipment_unit_id_fk, maintenance_type, maintenance_status,
      started_at, ended_at, next_due_date, description)
 SELECT
     equipment_unit_id,
@@ -132,7 +132,7 @@ FROM maintenance_rows m
 WHERE NOT EXISTS (
     SELECT 1
     FROM frac_core.equipment_maintenance x
-    WHERE x.equipment_unit_id = m.equipment_unit_id
+    WHERE x.equipment_unit_id_fk = m.equipment_unit_id
       AND x.started_at = m.started_at
 );
 
@@ -144,11 +144,11 @@ FROM frac_core.equipment_unit WHERE equipment_code LIKE 'SYN-EQP-%'
 UNION ALL
 SELECT 'fleet_unit_assignment', count(*)
 FROM frac_core.fleet_unit_assignment a
-JOIN frac_core.equipment_unit e USING (equipment_unit_id)
+JOIN frac_core.equipment_unit e ON e.equipment_unit_id = a.equipment_unit_id_fk
 WHERE e.equipment_code LIKE 'SYN-EQP-%'
 UNION ALL
 SELECT 'equipment_maintenance', count(*)
 FROM frac_core.equipment_maintenance m
-JOIN frac_core.equipment_unit e USING (equipment_unit_id)
+JOIN frac_core.equipment_unit e ON e.equipment_unit_id = m.equipment_unit_id_fk
 WHERE e.equipment_code LIKE 'SYN-EQP-%'
 ORDER BY table_name;

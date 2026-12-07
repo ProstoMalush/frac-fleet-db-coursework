@@ -11,7 +11,7 @@ WITH completed_repairs AS (
         r.repair_id,
         r.repair_code,
         r.well_id_fk AS well_id,
-        r.frac_fleet_id_fk_fk AS frac_fleet_id,
+        r.frac_fleet_id_fk AS frac_fleet_id,
         r.repair_type_id_fk AS repair_type_id,
         (r.actual_start_at AT TIME ZONE 'Asia/Yekaterinburg')::date AS repair_date,
         frac_core.fn_repair_actual_duration_hours(r.repair_id) AS actual_duration_hours,
@@ -43,7 +43,7 @@ WITH completed_repairs AS (
     FROM frac_core.repair_stage AS s
     LEFT JOIN frac_core.telemetry_measurement AS m
         ON m.repair_stage_id_fk = s.repair_stage_id
-    GROUP BY s.repair_id_fk AS repair_id, s.repair_stage_id
+    GROUP BY s.repair_id_fk, s.repair_stage_id
 ), repair_metrics AS (
     SELECT
         sm.repair_id,

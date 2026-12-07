@@ -8,6 +8,8 @@
 
 ## 2. Общие физические решения
 
+Внешние ключи основной схемы `frac_core` заканчиваются суффиксом `_fk` (в PostgreSQL — нижний регистр), тогда как первичные ключи сохраняют суффикс `_id`. Это позволяет быстро отличать FK-атрибуты от PK-атрибутов в диаграммах и SQL. Для измеряемых числовых значений увеличена точность: например, телеметрические показатели хранятся с шестью знаками после запятой (`NUMERIC(14,6)`), накопительные объёмы — `NUMERIC(18,6)`. Для глубины и плановой длительности применены `NUMERIC(12,4)`, для предельного давления флота — `NUMERIC(12,6)`. 
+
 - Идентификаторы: `BIGINT GENERATED ALWAYS AS IDENTITY`.
 - Даты и время производственных событий: `TIMESTAMPTZ`, чтобы хранить однозначные моменты времени.
 - Календарные даты без времени: `DATE`.
@@ -22,17 +24,17 @@
 | Таблица | Первичный ключ | Внешние ключи | Важные ограничения |
 |---|---|---|---|
 | `oil_field` | `oil_field_id BIGINT IDENTITY` | — | `field_code` UNIQUE; коды и названия NOT NULL |
-| `well` | `well_id BIGINT IDENTITY` | `oil_field_id → oil_field` | UNIQUE (`oil_field_id`, `well_code`); CHECK типа, статуса и глубины |
+| `well` | `well_id BIGINT IDENTITY` | `oil_field_id_fk → oil_field` | UNIQUE (`oil_field_id_fk`, `well_code`); CHECK типа, статуса и глубины |
 | `frac_fleet` | `frac_fleet_id BIGINT IDENTITY` | — | `fleet_code` UNIQUE; CHECK статуса и предельного давления |
 | `equipment_type` | `equipment_type_id BIGINT IDENTITY` | — | `type_code` UNIQUE; CHECK категории |
-| `equipment_unit` | `equipment_unit_id BIGINT IDENTITY` | `equipment_type_id → equipment_type` | `equipment_code` UNIQUE; `serial_number` UNIQUE; CHECK года и состояния |
-| `fleet_unit_assignment` | `assignment_id BIGINT IDENTITY` | `frac_fleet_id → frac_fleet`; `equipment_unit_id → equipment_unit` | CHECK дат; EXCLUDE по оборудованию и пересечению интервалов |
+| `equipment_unit` | `equipment_unit_id BIGINT IDENTITY` | `equipment_type_id_fk → equipment_type` | `equipment_code` UNIQUE; `serial_number` UNIQUE; CHECK года и состояния |
+| `fleet_unit_assignment` | `assignment_id BIGINT IDENTITY` | `frac_fleet_id_fk → frac_fleet`; `equipment_unit_id_fk → equipment_unit` | CHECK дат; EXCLUDE по оборудованию и пересечению интервалов |
 | `crew` | `crew_id BIGINT IDENTITY` | — | `crew_code` UNIQUE; CHECK статуса |
 | `repair_type` | `repair_type_id BIGINT IDENTITY` | — | `repair_type_code` UNIQUE; CHECK нормативной длительности |
-| `well_repair` | `repair_id BIGINT IDENTITY` | `well_id`, `frac_fleet_id`, `crew_id`, `repair_type_id` | UNIQUE `repair_code`; CHECK плановых/фактических дат и статуса |
-| `repair_stage` | `repair_stage_id BIGINT IDENTITY` | `repair_id → well_repair` | UNIQUE (`repair_id`, `stage_number`); CHECK номера, статуса и дат |
-| `telemetry_measurement` | `measurement_id BIGINT IDENTITY` | `repair_stage_id → repair_stage` | UNIQUE (`repair_stage_id`, `measured_at`); CHECK неотрицательных значений и наличия хотя бы одного показателя |
-| `equipment_maintenance` | `maintenance_id BIGINT IDENTITY` | `equipment_unit_id → equipment_unit` | CHECK типа, статуса и дат; запрет пересекающихся интервалов обслуживания одной единицы |
+| `well_repair` | `repair_id BIGINT IDENTITY` | `well_id_fk`, `frac_fleet_id_fk`, `crew_id_fk`, `repair_type_id_fk` | UNIQUE `repair_code`; CHECK плановых/фактических дат и статуса |
+| `repair_stage` | `repair_stage_id BIGINT IDENTITY` | `repair_id_fk → well_repair` | UNIQUE (`repair_id`, `stage_number`); CHECK номера, статуса и дат |
+| `telemetry_measurement` | `measurement_id BIGINT IDENTITY` | `repair_stage_id_fk → repair_stage` | UNIQUE (`repair_stage_id`, `measured_at`); CHECK неотрицательных значений и наличия хотя бы одного показателя |
+| `equipment_maintenance` | `maintenance_id BIGINT IDENTITY` | `equipment_unit_id_fk → equipment_unit` | CHECK типа, статуса и дат; запрет пересекающихся интервалов обслуживания одной единицы |
 
 Полные описания каждого атрибута сохранены в `docs/logical_model.md`. SQL-скрипты являются точной реализацией этой модели.
 

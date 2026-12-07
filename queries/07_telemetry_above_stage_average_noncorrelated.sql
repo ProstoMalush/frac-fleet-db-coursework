@@ -27,7 +27,7 @@ JOIN stage_average AS sa
 JOIN frac_core.repair_stage AS s
     ON s.repair_stage_id = m.repair_stage_id_fk
 JOIN frac_core.well_repair AS r
-    ON r.repair_id = s.repair_id
+    ON r.repair_id = s.repair_id_fk
 JOIN frac_core.well AS w
     ON w.well_id = r.well_id_fk
 JOIN frac_core.oil_field AS f

@@ -16,7 +16,7 @@ WITH sample_stage AS (
     SELECT s.repair_stage_id
     FROM frac_core.repair_stage AS s
     JOIN frac_core.telemetry_measurement AS m
-        ON m.repair_stage_id = s.repair_stage_id
+        ON m.repair_stage_id_fk = s.repair_stage_id
     GROUP BY s.repair_stage_id
     ORDER BY s.repair_stage_id
     LIMIT 1
@@ -55,9 +55,9 @@ SELECT
     ) AS is_assigned_now
 FROM frac_core.fleet_unit_assignment AS a
 JOIN frac_core.equipment_unit AS e
-    ON e.equipment_unit_id = a.equipment_unit_id
+    ON e.equipment_unit_id = a.equipment_unit_id_fk
 JOIN frac_core.frac_fleet AS f
-    ON f.frac_fleet_id = a.frac_fleet_id
+    ON f.frac_fleet_id = a.frac_fleet_id_fk
 WHERE a.released_at IS NULL
 ORDER BY e.equipment_code
 LIMIT 10;
@@ -85,11 +85,11 @@ SELECT
     ) AS pressure_limit_utilization_pct
 FROM frac_core.frac_fleet AS f
 JOIN frac_core.well_repair AS r
-    ON r.frac_fleet_id = f.frac_fleet_id
+    ON r.frac_fleet_id_fk = f.frac_fleet_id
 JOIN frac_core.repair_stage AS s
-    ON s.repair_id = r.repair_id
+    ON s.repair_id_fk = r.repair_id
 JOIN frac_core.telemetry_measurement AS m
-    ON m.repair_stage_id = s.repair_stage_id
+    ON m.repair_stage_id_fk = s.repair_stage_id
 GROUP BY f.frac_fleet_id, f.fleet_code, f.max_operating_pressure_mpa
 ORDER BY f.fleet_code;
 

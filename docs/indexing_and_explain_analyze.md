@@ -5,7 +5,7 @@
 Оценить три индекса PostgreSQL 15 на реальных запросах проекта:
 
 1. B-tree `idx_repair_stage_started_at_btree` по `frac_core.repair_stage.started_at`.
-2. Составной частичный B-tree `idx_well_repair_active_fleet_start` по `(frac_fleet_id, planned_start_at DESC)` для статусов `planned` и `in_progress`.
+2. Составной частичный B-tree `idx_well_repair_active_fleet_start` по `(frac_fleet_id_fk, planned_start_at DESC)` для статусов `planned` и `in_progress`.
 3. BRIN `idx_telemetry_measured_at_brin` по `frac_core.telemetry_measurement.measured_at`.
 
 ## Порядок воспроизведения

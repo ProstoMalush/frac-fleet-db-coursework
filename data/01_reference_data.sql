@@ -101,7 +101,7 @@ SELECT
     END,
     CASE WHEN gw.n % 23 = 0 THEN 'suspended' ELSE 'active' END,
     DATE '2005-01-01' + ((gw.n * 47) % 6500),
-    (1800 + ((gw.n * 37) % 2400))::numeric(8,2)
+    (1800 + ((gw.n * 37) % 2400))::numeric(12,4)
 FROM generated_wells gw
 JOIN field_ranked f ON f.field_no = gw.field_no
 ON CONFLICT (oil_field_id_fk, well_code) DO NOTHING;

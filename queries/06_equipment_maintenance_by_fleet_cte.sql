@@ -40,7 +40,7 @@ WITH current_assignment AS (
         lm.next_due_date
     FROM current_assignment AS ca
     JOIN frac_core.frac_fleet AS f
-        ON f.frac_fleet_id = ca.frac_fleet_id_fk AS frac_fleet_id
+        ON f.frac_fleet_id = ca.frac_fleet_id
     JOIN frac_core.equipment_unit AS e
         ON e.equipment_unit_id = ca.equipment_unit_id
     JOIN frac_core.equipment_type AS et

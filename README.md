@@ -35,6 +35,7 @@
 - DDL с PK, FK, UNIQUE, CHECK, NOT NULL, DEFAULT, типами данных и комментариями.
 - Синтетические данные: 53 760 телеметрических измерений в `frac_core`; 4 300 сессий и 34 400 значений измерений в `partner_1`.
 - Пять бизнес-запросов: JOIN и агрегации; CTE; оконные функции `DENSE_RANK` и `LAG`; коррелированный подзапрос.
+- Контрольная проверка новой ревизии FK-имен и точности числовых типов — `queries/09_validate_model_revision.sql`.
 - Десять функций PostgreSQL/PL/pgSQL и граничные тесты, в том числе NULL и деление на ноль.
 - Три целевых вида индексов: B-tree, составной частичный B-tree и BRIN; планы EXPLAIN ANALYZE до/после.
 - Витрина Кимбалла: `fact_well_repair`, `dim_date`, `dim_field` (SCD-2), `dim_repair_type`.

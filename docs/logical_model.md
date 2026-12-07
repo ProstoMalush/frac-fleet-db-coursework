@@ -27,14 +27,14 @@
 | Атрибут | Тип | Обязательность | Ключ / ограничение | Назначение |
 |---|---|---|---|---|
 | `well_id` | BIGINT | NN | PK, identity | Идентификатор скважины |
-| `oil_field_id` | BIGINT | NN | FK → `oil_field.oil_field_id` | Месторождение |
+| `oil_field_id_fk` | BIGINT | NN | FK → `oil_field.oil_field_id` | Месторождение |
 | `well_code` | VARCHAR(40) | NN | UQ в пределах месторождения | Номер/код скважины |
 | `well_type` | VARCHAR(20) | NN | CHECK IN (production, injection, observation) | Тип скважины: добывающая, нагнетательная, наблюдательная |
 | `well_status` | VARCHAR(20) | NN | CHECK IN (active, suspended, abandoned, under_repair) | Статус скважины |
 | `commissioning_date` | DATE | NULL |  | Дата ввода в эксплуатацию |
-| `design_depth_m` | NUMERIC(8,2) | NULL | CHECK > 0 | Проектная глубина, м |
+| `design_depth_m` | NUMERIC(12,4) | NULL | CHECK > 0 | Проектная глубина, м |
 
-**Ключи:** PK `well_id`; FK `oil_field_id`; UQ (`oil_field_id`, `well_code`). Код скважины уникален в рамках месторождения, а не обязательно глобально.
+**Ключи:** PK `well_id`; FK `oil_field_id_fk`; UQ (`oil_field_id_fk`, `well_code`). Код скважины уникален в рамках месторождения, а не обязательно глобально.
 
 ### 2.3. `frac_core.frac_fleet` — флот ГРП
 
@@ -44,7 +44,7 @@
 | `fleet_code` | VARCHAR(30) | NN | UQ | Уникальный код флота |
 | `fleet_name` | VARCHAR(120) | NN |  | Наименование флота |
 | `fleet_status` | VARCHAR(20) | NN | CHECK IN (active, standby, maintenance, decommissioned) | Состояние флота |
-| `max_operating_pressure_mpa` | NUMERIC(8,2) | NULL | CHECK > 0 | Предельное рабочее давление, МПа |
+| `max_operating_pressure_mpa` | NUMERIC(12,4) | NULL | CHECK > 0 | Предельное рабочее давление, МПа |
 | `base_location` | VARCHAR(150) | NULL |  | Базовое место размещения |
 
 ### 2.4. `frac_core.equipment_type` — тип оборудования
@@ -62,7 +62,7 @@
 | Атрибут | Тип | Обязательность | Ключ / ограничение | Назначение |
 |---|---|---|---|---|
 | `equipment_unit_id` | BIGINT | NN | PK, identity | Идентификатор единицы оборудования |
-| `equipment_type_id` | BIGINT | NN | FK → `equipment_type.equipment_type_id` | Тип оборудования |
+| `equipment_type_id_fk` | BIGINT | NN | FK → `equipment_type.equipment_type_id` | Тип оборудования |
 | `equipment_code` | VARCHAR(40) | NN | UQ | Внутренний инвентарный код |
 | `serial_number` | VARCHAR(80) | NULL | UQ | Заводской номер, если известен |
 | `manufacturer` | VARCHAR(100) | NULL |  | Производитель |
@@ -78,8 +78,8 @@
 | Атрибут | Тип | Обязательность | Ключ / ограничение | Назначение |
 |---|---|---|---|---|
 | `assignment_id` | BIGINT | NN | PK, identity | Идентификатор назначения |
-| `frac_fleet_id` | BIGINT | NN | FK → `frac_fleet.frac_fleet_id` | Флот |
-| `equipment_unit_id` | BIGINT | NN | FK → `equipment_unit.equipment_unit_id` | Единица оборудования |
+| `frac_fleet_id_fk` | BIGINT | NN | FK → `frac_fleet.frac_fleet_id` | Флот |
+| `equipment_unit_id_fk` | BIGINT | NN | FK → `equipment_unit.equipment_unit_id` | Единица оборудования |
 | `assigned_at` | TIMESTAMPTZ | NN |  | Начало закрепления |
 | `released_at` | TIMESTAMPTZ | NULL | CHECK (`released_at` IS NULL OR `released_at` > `assigned_at`) | Окончание закрепления; NULL означает текущее назначение |
 | `assignment_reason` | VARCHAR(250) | NULL |  | Причина/комментарий к перемещению |
@@ -106,7 +106,7 @@
 | `repair_type_code` | VARCHAR(30) | NN | UQ | Код вида ремонта |
 | `type_name` | VARCHAR(120) | NN |  | Наименование вида ремонта |
 | `description` | TEXT | NULL |  | Описание |
-| `planned_duration_hours` | NUMERIC(8,2) | NULL | CHECK > 0 | Нормативная/плановая продолжительность, ч |
+| `planned_duration_hours` | NUMERIC(12,4) | NULL | CHECK > 0 | Нормативная/плановая продолжительность, ч |
 
 ### 2.9. `frac_core.well_repair` — ремонтная операция на скважине
 
@@ -114,10 +114,10 @@
 |---|---|---|---|---|
 | `repair_id` | BIGINT | NN | PK, identity | Идентификатор операции |
 | `repair_code` | VARCHAR(40) | NN | UQ | Уникальный код операции |
-| `well_id` | BIGINT | NN | FK → `well.well_id` | Скважина |
-| `frac_fleet_id` | BIGINT | NN | FK → `frac_fleet.frac_fleet_id` | Основной флот ГРП |
-| `crew_id` | BIGINT | NN | FK → `crew.crew_id` | Ответственная бригада |
-| `repair_type_id` | BIGINT | NN | FK → `repair_type.repair_type_id` | Вид ремонта |
+| `well_id_fk` | BIGINT | NN | FK → `well.well_id` | Скважина |
+| `frac_fleet_id_fk` | BIGINT | NN | FK → `frac_fleet.frac_fleet_id` | Основной флот ГРП |
+| `crew_id_fk` | BIGINT | NN | FK → `crew.crew_id` | Ответственная бригада |
+| `repair_type_id_fk` | BIGINT | NN | FK → `repair_type.repair_type_id` | Вид ремонта |
 | `planned_start_at` | TIMESTAMPTZ | NN |  | Плановое начало |
 | `planned_end_at` | TIMESTAMPTZ | NULL | CHECK (`planned_end_at` IS NULL OR `planned_end_at` >= `planned_start_at`) | Плановое окончание |
 | `actual_start_at` | TIMESTAMPTZ | NULL |  | Фактическое начало |
@@ -125,15 +125,15 @@
 | `repair_status` | VARCHAR(20) | NN | CHECK IN (planned, in_progress, completed, cancelled) | Статус ремонта |
 | `result_description` | TEXT | NULL |  | Результат/комментарий по операции |
 
-`oil_field_id` в этой таблице отсутствует намеренно: месторождение определяется через `well_id` → `well.oil_field_id`. Повторное хранение `oil_field_id` создало бы транзитивную зависимость и риск несогласованности. Для статуса `completed` дополнительно зададим CHECK: `actual_start_at IS NOT NULL AND actual_end_at IS NOT NULL`.
+`oil_field_id_fk` в этой таблице отсутствует намеренно: месторождение определяется через `well_id_fk` → `well.oil_field_id_fk`. Повторное хранение `oil_field_id` создало бы транзитивную зависимость и риск несогласованности. Для статуса `completed` дополнительно зададим CHECK: `actual_start_at IS NOT NULL AND actual_end_at IS NOT NULL`.
 
 ### 2.10. `frac_core.repair_stage` — этап ремонта
 
 | Атрибут | Тип | Обязательность | Ключ / ограничение | Назначение |
 |---|---|---|---|---|
 | `repair_stage_id` | BIGINT | NN | PK, identity | Идентификатор этапа |
-| `repair_id` | BIGINT | NN | FK → `well_repair.repair_id` | Ремонтная операция |
-| `stage_number` | SMALLINT | NN | UQ совместно с `repair_id`, CHECK > 0 | Порядковый номер этапа в операции |
+| `repair_id_fk` | BIGINT | NN | FK → `well_repair.repair_id` | Ремонтная операция |
+| `stage_number` | SMALLINT | NN | UQ совместно с `repair_id_fk`, CHECK > 0 | Порядковый номер этапа в операции |
 | `stage_name` | VARCHAR(120) | NN |  | Наименование этапа |
 | `stage_status` | VARCHAR(20) | NN | CHECK IN (planned, in_progress, completed, skipped) | Статус этапа |
 | `started_at` | TIMESTAMPTZ | NULL |  | Фактическое начало этапа |
@@ -144,13 +144,13 @@
 | Атрибут | Тип | Обязательность | Ключ / ограничение | Назначение |
 |---|---|---|---|---|
 | `measurement_id` | BIGINT | NN | PK, identity | Идентификатор измерения |
-| `repair_stage_id` | BIGINT | NN | FK → `repair_stage.repair_stage_id` | Этап, к которому относится измерение |
-| `measured_at` | TIMESTAMPTZ | NN | UQ совместно с `repair_stage_id` | Время измерения |
-| `pressure_mpa` | NUMERIC(10,3) | NULL | CHECK ≥ 0 | Давление, МПа |
-| `fluid_rate_m3_min` | NUMERIC(10,4) | NULL | CHECK ≥ 0 | Расход жидкости, м³/мин |
-| `proppant_concentration_kg_m3` | NUMERIC(10,3) | NULL | CHECK ≥ 0 | Концентрация проппанта, кг/м³ |
-| `cumulative_fluid_volume_m3` | NUMERIC(14,3) | NULL | CHECK ≥ 0 | Накопленный объём жидкости, м³ |
-| `cumulative_proppant_mass_t` | NUMERIC(14,3) | NULL | CHECK ≥ 0 | Накопленная масса проппанта, т |
+| `repair_stage_id_fk` | BIGINT | NN | FK → `repair_stage.repair_stage_id` | Этап, к которому относится измерение |
+| `measured_at` | TIMESTAMPTZ | NN | UQ совместно с `repair_stage_id_fk` | Время измерения |
+| `pressure_mpa` | NUMERIC(14,6) | NULL | CHECK ≥ 0 | Давление, МПа |
+| `fluid_rate_m3_min` | NUMERIC(14,6) | NULL | CHECK ≥ 0 | Расход жидкости, м³/мин |
+| `proppant_concentration_kg_m3` | NUMERIC(14,6) | NULL | CHECK ≥ 0 | Концентрация проппанта, кг/м³ |
+| `cumulative_fluid_volume_m3` | NUMERIC(18,6) | NULL | CHECK ≥ 0 | Накопленный объём жидкости, м³ |
+| `cumulative_proppant_mass_t` | NUMERIC(18,6) | NULL | CHECK ≥ 0 | Накопленная масса проппанта, т |
 
 Запись может содержать NULL для отдельных показателей, например при недоступности датчика. CHECK потребует, чтобы хотя бы один из пяти технологических показателей был заполнен. Составные значения и списки в одной ячейке не используются. Накопительные значения относятся к конкретному этапу и представляют показания счётчика на момент измерения.
 
@@ -159,7 +159,7 @@
 | Атрибут | Тип | Обязательность | Ключ / ограничение | Назначение |
 |---|---|---|---|---|
 | `maintenance_id` | BIGINT | NN | PK, identity | Идентификатор обслуживания |
-| `equipment_unit_id` | BIGINT | NN | FK → `equipment_unit.equipment_unit_id` | Единица оборудования |
+| `equipment_unit_id_fk` | BIGINT | NN | FK → `equipment_unit.equipment_unit_id` | Единица оборудования |
 | `maintenance_type` | VARCHAR(25) | NN | CHECK IN (planned_service, inspection, repair, unscheduled) | Тип обслуживания |
 | `maintenance_status` | VARCHAR(20) | NN | CHECK IN (planned, in_progress, completed, cancelled) | Статус обслуживания |
 | `started_at` | TIMESTAMPTZ | NN |  | Начало обслуживания |

@@ -50,7 +50,7 @@ WITH generated AS (
     JOIN repair_types rt ON rt.rn = ((g.n - 1) % 8) + 1
 )
 INSERT INTO frac_core.well_repair
-    (repair_code, well_id, frac_fleet_id, crew_id, repair_type_id,
+    (repair_code, well_id_fk, frac_fleet_id_fk, crew_id_fk, repair_type_id_fk,
      planned_start_at, planned_end_at, actual_start_at, actual_end_at,
      repair_status, result_description)
 SELECT
@@ -89,7 +89,7 @@ WITH generated AS (
     FROM frac_core.repair_type WHERE repair_type_code LIKE 'SYN-RTP-%'
 )
 INSERT INTO frac_core.well_repair
-    (repair_code, well_id, frac_fleet_id, crew_id, repair_type_id,
+    (repair_code, well_id_fk, frac_fleet_id_fk, crew_id_fk, repair_type_id_fk,
      planned_start_at, planned_end_at, actual_start_at, actual_end_at,
      repair_status, result_description)
 SELECT
@@ -127,10 +127,10 @@ WITH stage_def AS (
       AND r.actual_end_at IS NOT NULL
 )
 INSERT INTO frac_core.repair_stage
-    (repair_id, stage_number, stage_name, stage_status, started_at, ended_at)
+    (repair_id_fk, stage_number, stage_name, stage_status, started_at, ended_at)
 SELECT repair_id, stage_number, stage_name, 'completed', started_at, ended_at
 FROM completed_stage_rows
-ON CONFLICT (repair_id, stage_number) DO NOTHING;
+ON CONFLICT (repair_id_fk, stage_number) DO NOTHING;
 
 -- 4. Для плановых ремонтов заранее создаём четыре этапа без фактических дат.
 WITH stage_def AS (
@@ -142,13 +142,13 @@ WITH stage_def AS (
     ) AS v(stage_number, stage_name)
 )
 INSERT INTO frac_core.repair_stage
-    (repair_id, stage_number, stage_name, stage_status, started_at, ended_at)
+    (repair_id_fk, stage_number, stage_name, stage_status, started_at, ended_at)
 SELECT r.repair_id, d.stage_number, d.stage_name, 'planned', NULL, NULL
 FROM frac_core.well_repair r
 CROSS JOIN stage_def d
 WHERE r.repair_code LIKE 'SYN-PLAN-%'
   AND r.repair_status = 'planned'
-ON CONFLICT (repair_id, stage_number) DO NOTHING;
+ON CONFLICT (repair_id_fk, stage_number) DO NOTHING;
 
 COMMIT;
 
@@ -162,7 +162,7 @@ ORDER BY repair_status;
 
 SELECT stage_status, count(*) AS stages_count
 FROM frac_core.repair_stage s
-JOIN frac_core.well_repair r USING (repair_id)
+JOIN frac_core.well_repair r ON r.repair_id = s.repair_id_fk
 WHERE r.repair_code LIKE 'SYN-RPR-%' OR r.repair_code LIKE 'SYN-PLAN-%'
 GROUP BY stage_status
 ORDER BY stage_status;

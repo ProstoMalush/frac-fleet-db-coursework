@@ -17,21 +17,21 @@ SELECT
     (
         SELECT ROUND(AVG(m2.pressure_mpa), 2)
         FROM frac_core.telemetry_measurement AS m2
-        WHERE m2.repair_stage_id = m.repair_stage_id
+        WHERE m2.repair_stage_id_fk = m.repair_stage_id_fk
     ) AS stage_avg_pressure_mpa
 FROM frac_core.telemetry_measurement AS m
 JOIN frac_core.repair_stage AS s
-    ON s.repair_stage_id = m.repair_stage_id
+    ON s.repair_stage_id = m.repair_stage_id_fk
 JOIN frac_core.well_repair AS r
     ON r.repair_id = s.repair_id
 JOIN frac_core.well AS w
-    ON w.well_id = r.well_id
+    ON w.well_id = r.well_id_fk
 JOIN frac_core.oil_field AS f
-    ON f.oil_field_id = w.oil_field_id
+    ON f.oil_field_id = w.oil_field_id_fk
 WHERE m.pressure_mpa > 1.03 * (
     SELECT AVG(m2.pressure_mpa)
     FROM frac_core.telemetry_measurement AS m2
-    WHERE m2.repair_stage_id = m.repair_stage_id
+    WHERE m2.repair_stage_id_fk = m.repair_stage_id_fk
 )
 ORDER BY m.pressure_mpa DESC, m.measured_at
 LIMIT 100;

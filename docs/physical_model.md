@@ -75,7 +75,7 @@
 | Индекс | Тип | Выражение | Назначение |
 |---|---|---|---|
 | `idx_repair_stage_started_at_btree` | B-tree | `repair_stage(started_at)` | Поиск этапов ремонта за диапазон времени |
-| `idx_well_repair_active_fleet_start` | Составной частичный B-tree | `(frac_fleet_id, planned_start_at DESC) WHERE repair_status IN ('planned','in_progress')` | Получение запланированных и выполняемых ремонтов выбранного флота за период; завершённые и отменённые записи не включаются в индекс |
+| `idx_well_repair_active_fleet_start` | Составной частичный B-tree | `(frac_fleet_id_fk, planned_start_at DESC) WHERE repair_status IN ('planned','in_progress')` | Получение запланированных и выполняемых ремонтов выбранного флота за период; завершённые и отменённые записи не включаются в индекс |
 | `idx_telemetry_measured_at_brin` | BRIN | `telemetry_measurement(measured_at)` | Диапазонный поиск по времени в крупной таблице временных рядов при корреляции физического порядка строк с `measured_at` |
 
 Дополнительно создаются поддерживающие B-tree индексы на часто используемых FK-столбцах для ускорения JOIN и проверок ссылочной целостности. Они не заменяют три целевых индекса из таблицы выше.

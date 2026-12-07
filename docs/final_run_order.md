@@ -10,12 +10,13 @@
 4. `ddl/04_constraints.sql`
 5. `ddl/05_indexes.sql`
 6. `ddl/06_comments.sql`
-7. `data/01_reference_data.sql`
+7. `ddl/07_rename_fk_columns_and_precision.sql` — для уже существующей БД выполнить после резервной копии; на чистой установке DDL 03 уже создаёт новые имена и типы, поэтому миграция повторно проверит условия и безопасно применит ALTER TYPE.
+8. `data/01_reference_data.sql`
 8. `data/02_equipment_and_maintenance.sql`
 9. `data/03_repairs_and_stages.sql`
 10. `data/04_telemetry_measurements.sql`
-11. `queries/00_check_structure.sql`, `queries/01_verify_generated_data.sql` и `queries/09_validate_model_revision.sql`
-12. `functions/01_create_functions.sql`, затем `functions/02_test_functions.sql`
+12. `queries/00_check_structure.sql`, `queries/01_verify_generated_data.sql` и `queries/09_validate_model_revision.sql`
+13. `functions/01_create_functions.sql`, затем `functions/02_test_functions.sql`
 
 ## B. Пять бизнес-запросов
 

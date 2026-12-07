@@ -3,7 +3,7 @@
 ALTER TABLE frac_core.fleet_unit_assignment
     ADD CONSTRAINT ex_fua_equipment_period
     EXCLUDE USING gist (
-        equipment_unit_id WITH =,
+        equipment_unit_id_fk WITH =,
         (tstzrange(assigned_at, COALESCE(released_at, 'infinity'::timestamptz), '[)')) WITH &&
     );
 
@@ -11,6 +11,6 @@ ALTER TABLE frac_core.fleet_unit_assignment
 ALTER TABLE frac_core.equipment_maintenance
     ADD CONSTRAINT ex_maintenance_equipment_period
     EXCLUDE USING gist (
-        equipment_unit_id WITH =,
+        equipment_unit_id_fk WITH =,
         (tstzrange(started_at, COALESCE(ended_at, 'infinity'::timestamptz), '[)')) WITH &&
     );

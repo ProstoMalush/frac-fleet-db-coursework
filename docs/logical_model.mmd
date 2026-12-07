@@ -20,19 +20,19 @@ erDiagram
     }
     WELL {
         bigint well_id PK
-        bigint oil_field_id FK
+        bigint oil_field_id_fk FK
         varchar well_code
         varchar well_type
         varchar well_status
         date commissioning_date
-        numeric design_depth_m
+        numeric(12,4) design_depth_m
     }
     FRAC_FLEET {
         bigint frac_fleet_id PK
         varchar fleet_code UK
         varchar fleet_name
         varchar fleet_status
-        numeric max_operating_pressure_mpa
+        numeric(12,6) max_operating_pressure_mpa
         varchar base_location
     }
     EQUIPMENT_TYPE {
@@ -44,7 +44,7 @@ erDiagram
     }
     EQUIPMENT_UNIT {
         bigint equipment_unit_id PK
-        bigint equipment_type_id FK
+        bigint equipment_type_id_fk FK
         varchar equipment_code UK
         varchar serial_number UK
         varchar manufacturer
@@ -55,8 +55,8 @@ erDiagram
     }
     FLEET_UNIT_ASSIGNMENT {
         bigint assignment_id PK
-        bigint frac_fleet_id FK
-        bigint equipment_unit_id FK
+        bigint frac_fleet_id_fk FK
+        bigint equipment_unit_id_fk FK
         timestamptz assigned_at
         timestamptz released_at
         varchar assignment_reason
@@ -73,15 +73,15 @@ erDiagram
         varchar repair_type_code UK
         varchar type_name
         text description
-        numeric planned_duration_hours
+        numeric(12,4) planned_duration_hours
     }
     WELL_REPAIR {
         bigint repair_id PK
         varchar repair_code UK
-        bigint well_id FK
-        bigint frac_fleet_id FK
-        bigint crew_id FK
-        bigint repair_type_id FK
+        bigint well_id_fk FK
+        bigint frac_fleet_id_fk FK
+        bigint crew_id_fk FK
+        bigint repair_type_id_fk FK
         timestamptz planned_start_at
         timestamptz planned_end_at
         timestamptz actual_start_at
@@ -91,7 +91,7 @@ erDiagram
     }
     REPAIR_STAGE {
         bigint repair_stage_id PK
-        bigint repair_id FK
+        bigint repair_id_fk FK
         smallint stage_number
         varchar stage_name
         varchar stage_status
@@ -100,17 +100,17 @@ erDiagram
     }
     TELEMETRY_MEASUREMENT {
         bigint measurement_id PK
-        bigint repair_stage_id FK
+        bigint repair_stage_id_fk FK
         timestamptz measured_at
-        numeric pressure_mpa
-        numeric fluid_rate_m3_min
-        numeric proppant_concentration_kg_m3
-        numeric cumulative_fluid_volume_m3
-        numeric cumulative_proppant_mass_t
+        numeric(14,6) pressure_mpa
+        numeric(14,6) fluid_rate_m3_min
+        numeric(14,6) proppant_concentration_kg_m3
+        numeric(18,6) cumulative_fluid_volume_m3
+        numeric(18,6) cumulative_proppant_mass_t
     }
     EQUIPMENT_MAINTENANCE {
         bigint maintenance_id PK
-        bigint equipment_unit_id FK
+        bigint equipment_unit_id_fk FK
         varchar maintenance_type
         varchar maintenance_status
         timestamptz started_at

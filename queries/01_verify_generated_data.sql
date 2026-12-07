@@ -26,7 +26,7 @@ UNION ALL SELECT 'telemetry_measurement', count(*)
     WHERE r.repair_code LIKE 'SYN-RPR-%'
 UNION ALL SELECT 'equipment_maintenance', count(*)
     FROM frac_core.equipment_maintenance m
-    JOIN frac_core.equipment_unit e ON e.equipment_unit_id = a.equipment_unit_id_fk
+    JOIN frac_core.equipment_unit e ON e.equipment_unit_id = m.equipment_unit_id_fk
     WHERE e.equipment_code LIKE 'SYN-EQP-%'
 ORDER BY table_name;
 

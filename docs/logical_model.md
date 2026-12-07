@@ -44,7 +44,7 @@
 | `fleet_code` | VARCHAR(30) | NN | UQ | Уникальный код флота |
 | `fleet_name` | VARCHAR(120) | NN |  | Наименование флота |
 | `fleet_status` | VARCHAR(20) | NN | CHECK IN (active, standby, maintenance, decommissioned) | Состояние флота |
-| `max_operating_pressure_mpa` | NUMERIC(12,4) | NULL | CHECK > 0 | Предельное рабочее давление, МПа |
+| `max_operating_pressure_mpa` | NUMERIC(12,6) | NULL | CHECK > 0 | Предельное рабочее давление, МПа |
 | `base_location` | VARCHAR(150) | NULL |  | Базовое место размещения |
 
 ### 2.4. `frac_core.equipment_type` — тип оборудования
@@ -171,17 +171,17 @@
 
 | Родительская сущность | Дочерняя сущность | Кардинальность | Реализация |
 |---|---|---|---|
-| `oil_field` | `well` | 1:N | FK `well.oil_field_id` |
-| `well` | `well_repair` | 1:N | FK `well_repair.well_id` |
-| `frac_fleet` | `well_repair` | 1:N | FK `well_repair.frac_fleet_id` |
-| `crew` | `well_repair` | 1:N | FK `well_repair.crew_id` |
-| `repair_type` | `well_repair` | 1:N | FK `well_repair.repair_type_id` |
-| `well_repair` | `repair_stage` | 1:0..N | FK `repair_stage.repair_id` |
-| `repair_stage` | `telemetry_measurement` | 1:N | FK `telemetry_measurement.repair_stage_id` |
-| `equipment_type` | `equipment_unit` | 1:N | FK `equipment_unit.equipment_type_id` |
-| `frac_fleet` | `fleet_unit_assignment` | 1:N | FK `fleet_unit_assignment.frac_fleet_id` |
-| `equipment_unit` | `fleet_unit_assignment` | 1:N | FK `fleet_unit_assignment.equipment_unit_id` |
-| `equipment_unit` | `equipment_maintenance` | 1:N | FK `equipment_maintenance.equipment_unit_id` |
+| `oil_field` | `well` | 1:N | FK `well.oil_field_id_fk` |
+| `well` | `well_repair` | 1:N | FK `well_repair.well_id_fk` |
+| `frac_fleet` | `well_repair` | 1:N | FK `well_repair.frac_fleet_id_fk` |
+| `crew` | `well_repair` | 1:N | FK `well_repair.crew_id_fk` |
+| `repair_type` | `well_repair` | 1:N | FK `well_repair.repair_type_id_fk` |
+| `well_repair` | `repair_stage` | 1:0..N | FK `repair_stage.repair_id_fk` |
+| `repair_stage` | `telemetry_measurement` | 1:N | FK `telemetry_measurement.repair_stage_id_fk` |
+| `equipment_type` | `equipment_unit` | 1:N | FK `equipment_unit.equipment_type_id_fk` |
+| `frac_fleet` | `fleet_unit_assignment` | 1:N | FK `fleet_unit_assignment.frac_fleet_id_fk` |
+| `equipment_unit` | `fleet_unit_assignment` | 1:N | FK `fleet_unit_assignment.equipment_unit_id_fk` |
+| `equipment_unit` | `equipment_maintenance` | 1:N | FK `equipment_maintenance.equipment_unit_id_fk` |
 
 Связь `frac_fleet` ↔ `equipment_unit` является M:N во времени и разрешается ассоциативной сущностью `fleet_unit_assignment`.
 

@@ -14,12 +14,12 @@
 8. `data/02_equipment_and_maintenance.sql`
 9. `data/03_repairs_and_stages.sql`
 10. `data/04_telemetry_measurements.sql`
-11. `queries/00_check_structure.sql` и `queries/01_verify_generated_data.sql`
+11. `queries/00_check_structure.sql`, `queries/01_verify_generated_data.sql` и `queries/09_validate_model_revision.sql`
 12. `functions/01_create_functions.sql`, затем `functions/02_test_functions.sql`
 
 ## B. Пять бизнес-запросов
 
-`queries/02_repairs_by_field_quarter.sql` → `03_fleet_performance.sql` → `04_repeat_repairs_by_well.sql` → `05_telemetry_above_stage_average.sql` → `06_equipment_maintenance_by_fleet_cte.sql`. Дополнительное сравнение коррелированного и некоррелированного запросов — `07_telemetry_above_stage_average_noncorrelated.sql`. Диагностика ТО — `08_maintenance_due_date_profile.sql`.
+`queries/02_repairs_by_field_quarter.sql` → `03_fleet_performance.sql` → `04_repeat_repairs_by_well.sql` → `05_telemetry_above_stage_average.sql` → `06_equipment_maintenance_by_fleet_cte.sql`. Сравнительный CTE-вариант запроса 4 — `07_telemetry_above_stage_average_noncorrelated.sql`; диагностика ТО — `08_maintenance_due_date_profile.sql`. Дополнительное сравнение коррелированного и некоррелированного запросов — `07_telemetry_above_stage_average_noncorrelated.sql`. Диагностика ТО — `08_maintenance_due_date_profile.sql`.
 
 ## C. Аналитическая витрина — frac_mart
 

@@ -10,23 +10,23 @@ UNION ALL SELECT 'equipment_type', count(*) FROM frac_core.equipment_type WHERE 
 UNION ALL SELECT 'equipment_unit', count(*) FROM frac_core.equipment_unit WHERE equipment_code LIKE 'SYN-EQP-%'
 UNION ALL SELECT 'fleet_unit_assignment', count(*)
     FROM frac_core.fleet_unit_assignment a
-    JOIN frac_core.equipment_unit e USING (equipment_unit_id)
+    JOIN frac_core.equipment_unit e ON e.equipment_unit_id = a.equipment_unit_id_fk
     WHERE e.equipment_code LIKE 'SYN-EQP-%'
 UNION ALL SELECT 'crew', count(*) FROM frac_core.crew WHERE crew_code LIKE 'SYN-CR-%'
 UNION ALL SELECT 'repair_type', count(*) FROM frac_core.repair_type WHERE repair_type_code LIKE 'SYN-RTP-%'
 UNION ALL SELECT 'well_repair', count(*)
     FROM frac_core.well_repair WHERE repair_code LIKE 'SYN-RPR-%' OR repair_code LIKE 'SYN-PLAN-%'
 UNION ALL SELECT 'repair_stage', count(*)
-    FROM frac_core.repair_stage s JOIN frac_core.well_repair r USING (repair_id)
+    FROM frac_core.repair_stage s JOIN frac_core.well_repair r ON r.repair_id = s.repair_id_fk
     WHERE r.repair_code LIKE 'SYN-RPR-%' OR r.repair_code LIKE 'SYN-PLAN-%'
 UNION ALL SELECT 'telemetry_measurement', count(*)
     FROM frac_core.telemetry_measurement tm
-    JOIN frac_core.repair_stage s USING (repair_stage_id)
-    JOIN frac_core.well_repair r USING (repair_id)
+    JOIN frac_core.repair_stage s ON s.repair_stage_id = tm.repair_stage_id_fk
+    JOIN frac_core.well_repair r ON r.repair_id = s.repair_id_fk
     WHERE r.repair_code LIKE 'SYN-RPR-%'
 UNION ALL SELECT 'equipment_maintenance', count(*)
     FROM frac_core.equipment_maintenance m
-    JOIN frac_core.equipment_unit e USING (equipment_unit_id)
+    JOIN frac_core.equipment_unit e ON e.equipment_unit_id = a.equipment_unit_id_fk
     WHERE e.equipment_code LIKE 'SYN-EQP-%'
 ORDER BY table_name;
 
@@ -40,7 +40,7 @@ ORDER BY repair_status;
 -- 3. Контроль ссылочной целостности телеметрии (ожидается 0).
 SELECT count(*) AS orphan_measurements
 FROM frac_core.telemetry_measurement tm
-LEFT JOIN frac_core.repair_stage rs USING (repair_stage_id)
+LEFT JOIN frac_core.repair_stage rs ON rs.repair_stage_id = tm.repair_stage_id_fk
 WHERE rs.repair_stage_id IS NULL;
 
 -- 4. Контроль отрицательных технических значений (ожидается 0).
@@ -55,8 +55,8 @@ WHERE pressure_mpa < 0
 -- 5. Контроль числа измерений (должно быть больше 1 000; ожидаемо 53 760).
 SELECT count(*) AS telemetry_measurements
 FROM frac_core.telemetry_measurement tm
-JOIN frac_core.repair_stage rs USING (repair_stage_id)
-JOIN frac_core.well_repair wr USING (repair_id)
+JOIN frac_core.repair_stage rs ON rs.repair_stage_id = tm.repair_stage_id_fk
+JOIN frac_core.well_repair wr ON wr.repair_id = rs.repair_id_fk
 WHERE wr.repair_code LIKE 'SYN-RPR-%';
 
 -- 6. Пример последних десяти измерений.
@@ -70,8 +70,8 @@ SELECT
     tm.cumulative_fluid_volume_m3,
     tm.cumulative_proppant_mass_t
 FROM frac_core.telemetry_measurement tm
-JOIN frac_core.repair_stage rs USING (repair_stage_id)
-JOIN frac_core.well_repair wr USING (repair_id)
+JOIN frac_core.repair_stage rs ON rs.repair_stage_id = tm.repair_stage_id_fk
+JOIN frac_core.well_repair wr ON wr.repair_id = rs.repair_id_fk
 WHERE wr.repair_code LIKE 'SYN-RPR-%'
 ORDER BY tm.measured_at DESC
 LIMIT 10;

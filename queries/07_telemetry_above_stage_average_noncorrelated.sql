@@ -6,11 +6,11 @@
 
 WITH stage_average AS (
     SELECT
-        repair_stage_id,
+        repair_stage_id_fk AS repair_stage_id,
         AVG(pressure_mpa) AS avg_pressure_mpa
     FROM frac_core.telemetry_measurement
     WHERE pressure_mpa IS NOT NULL
-    GROUP BY repair_stage_id
+    GROUP BY repair_stage_id_fk
 )
 SELECT
     f.field_name,
@@ -23,15 +23,15 @@ SELECT
     ROUND(sa.avg_pressure_mpa, 2) AS stage_avg_pressure_mpa
 FROM frac_core.telemetry_measurement AS m
 JOIN stage_average AS sa
-    ON sa.repair_stage_id = m.repair_stage_id
+    ON sa.repair_stage_id = m.repair_stage_id_fk
 JOIN frac_core.repair_stage AS s
-    ON s.repair_stage_id = m.repair_stage_id
+    ON s.repair_stage_id = m.repair_stage_id_fk
 JOIN frac_core.well_repair AS r
-    ON r.repair_id = s.repair_id
+    ON r.repair_id = s.repair_id_fk_fk
 JOIN frac_core.well AS w
-    ON w.well_id = r.well_id
+    ON w.well_id = r.well_id_fk
 JOIN frac_core.oil_field AS f
-    ON f.oil_field_id = w.oil_field_id
+    ON f.oil_field_id = w.oil_field_id_fk
 WHERE m.pressure_mpa > 1.03 * sa.avg_pressure_mpa
 ORDER BY m.pressure_mpa DESC, m.measured_at
 LIMIT 100;

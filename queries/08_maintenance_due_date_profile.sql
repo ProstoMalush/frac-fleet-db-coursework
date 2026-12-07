@@ -29,10 +29,10 @@ SELECT
     END AS due_state
 FROM frac_core.equipment_maintenance AS m
 JOIN frac_core.equipment_unit AS e
-    ON e.equipment_unit_id = m.equipment_unit_id
+    ON e.equipment_unit_id = m.equipment_unit_id_fk
 LEFT JOIN frac_core.fleet_unit_assignment AS a
-    ON a.equipment_unit_id = e.equipment_unit_id
+    ON a.equipment_unit_id_fk = e.equipment_unit_id
    AND a.released_at IS NULL
 LEFT JOIN frac_core.frac_fleet AS f
-    ON f.frac_fleet_id = a.frac_fleet_id
+    ON f.frac_fleet_id = a.frac_fleet_id_fk
 ORDER BY m.next_due_date NULLS LAST, e.equipment_code;

@@ -8,20 +8,20 @@
 
 WITH current_assignment AS (
     SELECT
-        a.equipment_unit_id,
-        a.frac_fleet_id
+        a.equipment_unit_id_fk AS equipment_unit_id,
+        a.frac_fleet_id_fk AS frac_fleet_id
     FROM frac_core.fleet_unit_assignment AS a
     WHERE a.released_at IS NULL
 ), latest_maintenance AS (
     SELECT
-        m.equipment_unit_id,
+        m.equipment_unit_id_fk AS equipment_unit_id,
         m.maintenance_type,
         m.maintenance_status,
         m.started_at,
         m.ended_at,
         m.next_due_date,
         ROW_NUMBER() OVER (
-            PARTITION BY m.equipment_unit_id
+            PARTITION BY m.equipment_unit_id_fk
             ORDER BY m.started_at DESC, m.maintenance_id DESC
         ) AS rn
     FROM frac_core.equipment_maintenance AS m
@@ -44,7 +44,7 @@ WITH current_assignment AS (
     JOIN frac_core.equipment_unit AS e
         ON e.equipment_unit_id = ca.equipment_unit_id
     JOIN frac_core.equipment_type AS et
-        ON et.equipment_type_id = e.equipment_type_id
+        ON et.equipment_type_id = e.equipment_type_id_fk
     LEFT JOIN latest_maintenance AS lm
         ON lm.equipment_unit_id = e.equipment_unit_id
        AND lm.rn = 1

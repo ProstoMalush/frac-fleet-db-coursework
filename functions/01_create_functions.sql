@@ -35,7 +35,7 @@ PARALLEL SAFE
 AS $$
     SELECT ROUND(AVG(m.pressure_mpa), 2)
     FROM frac_core.telemetry_measurement AS m
-    WHERE m.repair_stage_id = p_repair_stage_id;
+    WHERE m.repair_stage_id_fk = p_repair_stage_id;
 $$;
 
 -- 3. Максимальное давление на этапе, МПа.
@@ -49,7 +49,7 @@ PARALLEL SAFE
 AS $$
     SELECT MAX(m.pressure_mpa)
     FROM frac_core.telemetry_measurement AS m
-    WHERE m.repair_stage_id = p_repair_stage_id;
+    WHERE m.repair_stage_id_fk = p_repair_stage_id;
 $$;
 
 -- 4. Итоговый объём жидкости на этапе, м3.
@@ -65,7 +65,7 @@ PARALLEL SAFE
 AS $$
     SELECT MAX(m.cumulative_fluid_volume_m3)
     FROM frac_core.telemetry_measurement AS m
-    WHERE m.repair_stage_id = p_repair_stage_id;
+    WHERE m.repair_stage_id_fk = p_repair_stage_id;
 $$;
 
 -- 5. Итоговая масса проппанта на этапе, тонн.
@@ -80,7 +80,7 @@ PARALLEL SAFE
 AS $$
     SELECT MAX(m.cumulative_proppant_mass_t)
     FROM frac_core.telemetry_measurement AS m
-    WHERE m.repair_stage_id = p_repair_stage_id;
+    WHERE m.repair_stage_id_fk = p_repair_stage_id;
 $$;
 
 -- 6. Идентификатор последнего завершённого ремонта скважины.
@@ -95,7 +95,7 @@ PARALLEL SAFE
 AS $$
     SELECT r.repair_id
     FROM frac_core.well_repair AS r
-    WHERE r.well_id = p_well_id
+    WHERE r.well_id_fk = p_well_id
       AND r.repair_status = 'completed'
       AND r.actual_end_at IS NOT NULL
     ORDER BY r.actual_end_at DESC, r.repair_id DESC
@@ -114,9 +114,9 @@ LANGUAGE sql
 STABLE
 PARALLEL SAFE
 AS $$
-    SELECT COUNT(DISTINCT a.equipment_unit_id)::bigint
+    SELECT COUNT(DISTINCT a.equipment_unit_id_fk)::bigint
     FROM frac_core.fleet_unit_assignment AS a
-    WHERE a.frac_fleet_id = p_frac_fleet_id
+    WHERE a.frac_fleet_id_fk = p_frac_fleet_id
       AND a.assigned_at <= COALESCE(p_as_of, CURRENT_TIMESTAMP)
       AND (a.released_at IS NULL OR a.released_at > COALESCE(p_as_of, CURRENT_TIMESTAMP));
 $$;
@@ -135,8 +135,8 @@ AS $$
     SELECT EXISTS (
         SELECT 1
         FROM frac_core.fleet_unit_assignment AS a
-        WHERE a.equipment_unit_id = p_equipment_unit_id
-          AND a.frac_fleet_id = p_frac_fleet_id
+        WHERE a.equipment_unit_id_fk = p_equipment_unit_id
+          AND a.frac_fleet_id_fk = p_frac_fleet_id
           AND a.assigned_at <= COALESCE(p_as_of, CURRENT_TIMESTAMP)
           AND (a.released_at IS NULL OR a.released_at > COALESCE(p_as_of, CURRENT_TIMESTAMP))
     );
@@ -163,7 +163,7 @@ AS $$
         ELSE (
             SELECT COUNT(*)::bigint
             FROM frac_core.well_repair AS r
-            WHERE r.frac_fleet_id = p_frac_fleet_id
+            WHERE r.frac_fleet_id_fk = p_frac_fleet_id
               AND r.repair_status = 'completed'
               AND r.actual_start_at >= p_from
               AND r.actual_start_at < p_to

@@ -15,9 +15,9 @@ SELECT
     ) AS avg_actual_duration_hours
 FROM frac_core.well_repair AS r
 JOIN frac_core.well AS w
-    ON w.well_id = r.well_id
+    ON w.well_id = r.well_id_fk
 JOIN frac_core.oil_field AS f
-    ON f.oil_field_id = w.oil_field_id
+    ON f.oil_field_id = w.oil_field_id_fk
 WHERE r.repair_status = 'completed'
   AND r.actual_start_at IS NOT NULL
   AND r.actual_end_at IS NOT NULL

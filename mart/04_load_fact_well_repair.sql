@@ -10,9 +10,9 @@ WITH completed_repairs AS (
     SELECT
         r.repair_id,
         r.repair_code,
-        r.well_id,
-        r.frac_fleet_id,
-        r.repair_type_id,
+        r.well_id_fk AS well_id,
+        r.frac_fleet_id_fk AS frac_fleet_id,
+        r.repair_type_id_fk AS repair_type_id,
         (r.actual_start_at AT TIME ZONE 'Asia/Yekaterinburg')::date AS repair_date,
         frac_core.fn_repair_actual_duration_hours(r.repair_id) AS actual_duration_hours,
         w.well_code,
@@ -21,18 +21,18 @@ WITH completed_repairs AS (
         o.field_code
     FROM frac_core.well_repair AS r
     JOIN frac_core.well AS w
-        ON w.well_id = r.well_id
+        ON w.well_id = r.well_id_fk
     JOIN frac_core.oil_field AS o
-        ON o.oil_field_id = w.oil_field_id
+        ON o.oil_field_id = w.oil_field_id_fk
     JOIN frac_core.frac_fleet AS f
-        ON f.frac_fleet_id = r.frac_fleet_id
+        ON f.frac_fleet_id = r.frac_fleet_id_fk
     WHERE r.repair_status = 'completed'
       AND r.actual_start_at IS NOT NULL
       AND r.actual_end_at IS NOT NULL
       AND r.repair_code LIKE 'SYN-RPR-%'
 ), stage_metrics AS (
     SELECT
-        s.repair_id,
+        s.repair_id_fk AS repair_id,
         s.repair_stage_id,
         COUNT(m.measurement_id)::integer AS measurement_count,
         COUNT(m.pressure_mpa)::integer AS pressure_count,
@@ -42,8 +42,8 @@ WITH completed_repairs AS (
         MAX(m.cumulative_proppant_mass_t) AS stage_total_proppant_mass_t
     FROM frac_core.repair_stage AS s
     LEFT JOIN frac_core.telemetry_measurement AS m
-        ON m.repair_stage_id = s.repair_stage_id
-    GROUP BY s.repair_id, s.repair_stage_id
+        ON m.repair_stage_id_fk = s.repair_stage_id
+    GROUP BY s.repair_id_fk, s.repair_stage_id
 ), repair_metrics AS (
     SELECT
         sm.repair_id,

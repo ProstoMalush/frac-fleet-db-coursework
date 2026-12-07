@@ -13,18 +13,18 @@ WITH repair_history AS (
         r.actual_start_at,
         r.actual_end_at,
         LAG(r.repair_code) OVER (
-            PARTITION BY r.well_id
+            PARTITION BY r.well_id_fk
             ORDER BY r.actual_start_at, r.repair_id
         ) AS previous_repair_code,
         LAG(r.actual_end_at) OVER (
-            PARTITION BY r.well_id
+            PARTITION BY r.well_id_fk
             ORDER BY r.actual_start_at, r.repair_id
         ) AS previous_repair_end_at
     FROM frac_core.well_repair AS r
     JOIN frac_core.well AS w
-        ON w.well_id = r.well_id
+        ON w.well_id = r.well_id_fk
     JOIN frac_core.oil_field AS f
-        ON f.oil_field_id = w.oil_field_id
+        ON f.oil_field_id = w.oil_field_id_fk
     WHERE r.repair_status = 'completed'
       AND r.actual_start_at IS NOT NULL
       AND r.actual_end_at IS NOT NULL

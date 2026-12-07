@@ -4,23 +4,37 @@
 
 ## A. Основная предметная область — frac_core
 
+Для чистой установки:
+
 1. `ddl/01_create_schema.sql`
 2. `ddl/02_extensions.sql`
 3. `ddl/03_create_tables.sql`
 4. `ddl/04_constraints.sql`
 5. `ddl/05_indexes.sql`
 6. `ddl/06_comments.sql`
-7. `ddl/07_rename_fk_columns_and_precision.sql` — для уже существующей БД выполнить после резервной копии; на чистой установке DDL 03 уже создаёт новые имена и типы, поэтому миграция повторно проверит условия и безопасно применит ALTER TYPE.
-8. `data/01_reference_data.sql`
+7. `data/01_reference_data.sql`
 8. `data/02_equipment_and_maintenance.sql`
 9. `data/03_repairs_and_stages.sql`
 10. `data/04_telemetry_measurements.sql`
-12. `queries/00_check_structure.sql`, `queries/01_verify_generated_data.sql` и `queries/09_validate_model_revision.sql`
-13. `functions/01_create_functions.sql`, затем `functions/02_test_functions.sql`
+11. `queries/00_check_structure.sql`, `queries/01_verify_generated_data.sql` и `queries/09_validate_model_revision.sql`
+12. `functions/01_create_functions.sql`, затем `functions/02_test_functions.sql`
+
+**Миграция существующей старой БД:** если `frac_core` уже развёрнута с прежними именами FK, сделайте резервную копию и выполните `ddl/07_rename_fk_columns_and_precision.sql` после шага A.6, но до генерации новых данных и повторного запуска функций. Миграция переименует FK-колонки и изменит точность NUMERIC, не удаляя строки. После неё пересоздайте функции через `functions/01_create_functions.sql`. На чистой установке шаг миграции не требуется: новые имена и типы уже заданы в `ddl/03_create_tables.sql`.
 
 ## B. Пять бизнес-запросов
 
-`queries/02_repairs_by_field_quarter.sql` → `03_fleet_performance.sql` → `04_repeat_repairs_by_well.sql` → `05_telemetry_above_stage_average.sql` → `06_equipment_maintenance_by_fleet_cte.sql`. Сравнительный CTE-вариант запроса 4 — `07_telemetry_above_stage_average_noncorrelated.sql`; диагностика ТО — `08_maintenance_due_date_profile.sql`. Дополнительное сравнение коррелированного и некоррелированного запросов — `07_telemetry_above_stage_average_noncorrelated.sql`. Диагностика ТО — `08_maintenance_due_date_profile.sql`.
+Выполнять по отдельности:
+
+1. `queries/02_repairs_by_field_quarter.sql` — ремонты по месторождениям и кварталам.
+2. `queries/03_fleet_performance.sql` — рейтинг флотов по числу ремонтов и загрузке.
+3. `queries/04_repeat_repairs_by_well.sql` — повторные ремонты с `LAG()`.
+4. `queries/05_telemetry_above_stage_average.sql` — коррелированный подзапрос по давлению.
+5. `queries/06_equipment_maintenance_by_fleet_cte.sql` — CTE и последнее ТО оборудования.
+
+Дополнительно:
+- `queries/07_telemetry_above_stage_average_noncorrelated.sql` — некоррелированный вариант запроса №4 через CTE и JOIN.
+- `queries/08_maintenance_due_date_profile.sql` — диагностика сроков ТО.
+- `queries/09_validate_model_revision.sql` — проверка FK-суффиксов, ограничений и precision/scale NUMERIC.
 
 ## C. Аналитическая витрина — frac_mart
 
@@ -59,4 +73,4 @@
 
 ## Уже развёрнутая БД пользователя
 
-Если схемы и данные уже созданы в текущем контейнере, не запускайте повторно начальные DDL и генераторы данных. Этот порядок предназначен для чистой новой установки/проверочного повторного развёртывания.
+Если схемы и данные уже созданы в текущем контейнере, не запускайте повторно начальные DDL и генераторы данных. Для перехода на обновлённую модель используйте резервную копию и миграцию A.7, затем пересоздайте функции. Полный порядок выше предназначен для чистой новой установки/проверочного повторного развёртывания.
